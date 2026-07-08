@@ -1,0 +1,31 @@
+resources:
+  jobs:
+    silo_rainfall_ingestion:
+      name: "SILO Rainfall Ingestion — SA Stations"
+      description: >-
+        Daily incremental ingestion of BOM station rainfall data from the SILO API
+        into the Bronze Delta table. Idempotent — safe to rerun or overlap windows.
+
+      schedule:
+        quartz_cron_expression: "0 0 2 * * ?"
+        timezone_id: "Australia/Adelaide"
+        pause_status: UNPAUSED
+
+      tasks:
+        - task_key: ingest_bronze
+          description: "Fetch yesterday's rainfall from SILO and merge into Bronze"
+          notebook_task:
+            notebook_path: /Users/melissa.slattery@sawater.com.au/mel-bom/SILO Daily Rainfall Ingestion — SA Stations
+            base_parameters:
+              run_mode: incremental
+              silo_email: ${var.silo_email}
+              bronze_table: "${var.bronze_catalog}.${var.bronze_schema}.silo_rainfall_raw"
+              station_ids: ${var.station_ids}
+              request_delay_s: "1"
+
+      max_concurrent_runs: 1
+
+      email_notifications:
+        on_failure:
+          - melissa.slattery@sawater.com.au
+        no_alert_for_skipped_runs: false

@@ -1,0 +1,33 @@
+bundle:
+  name: mel-bom
+
+variables:
+  silo_email:
+    description: "Registered email for the SILO API (longpaddock.qld.gov.au)"
+    default: "melissa.slattery@sawater.com.au"
+  bronze_catalog:
+    description: "Unity Catalog catalog for the bronze layer"
+    default: "saw_dev_uat_ai_ml_dbw_poc001_7405613552541088"
+  bronze_schema:
+    description: "Unity Catalog schema for the bronze layer"
+    default: "dev_melissaslattery_bom_bronze"
+  station_ids:
+    description: "Comma-separated BOM station IDs to ingest"
+    default: "023090,023034,022801,023750,023817,023891,023373,023857,024024,024048,019031,018096,018012"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-7405613552541088.8.azuredatabricks.net
+
+  prod:
+    mode: production
+    workspace:
+      host: https://adb-7405613552541088.8.azuredatabricks.net
+    variables:
+      bronze_schema: bom_bronze
+
+include:
+  - resources/*.yml
